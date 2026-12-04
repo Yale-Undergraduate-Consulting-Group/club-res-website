@@ -12,8 +12,9 @@ This repository also holds the YUCG Outreach application (`backend/`, `frontend/
 |---|---|
 | Implemented in this PR | Workflow, script, or Terraform behavior exists in this repository |
 | Proposed setting | A JSON file describes a GitHub setting; it does not install that setting |
-| Not deployed | No successful AWS deployment has been verified for this repository |
 | Not implemented | The architecture has no corresponding resource or application capability |
+
+**Both environments are deployed.** Dev has shipped through the Dev workflow since 2026-10-07. Prod has shipped through the Production workflow since release `v0.1.0` on 2026-11-06. It answers on its CloudFront name, the `prod` environment's `SITE_URL` (`https://d2700ai2i4ren1.cloudfront.net`); there is no custom domain. Checked on 2026-12-03 from GitHub only (environment variables, workflow runs, releases): the latest prod deployment is release `v0.3.14`, commit `33bcb45`, on 2026-11-18. Section 13 has the provisioning history.
 
 **Access enforcement is active as repository rulesets (installed 2026-10-02).** The organization is on the Free plan, so the organization rulesets in `github/*.org-ruleset.proposed.json` cannot be installed. The four rules run as repository rulesets with the same conditions and rules. `review-gate` on `dev` and `prod` PRs (section 2) and `prod` / `infrastructure-*-apply` approvals require the team `club-res-website-maintainers`.
 
@@ -42,7 +43,7 @@ flowchart TD
   DG -->|No| FIX
   DG -->|Yes| DP["Controller prepares integration to dev PR"]
   DP --> DR["Maintainer review and merge"]
-  DR --> DEV["dev: recheck, approve, deploy dev environment"]
+  DR --> DEV["dev: recheck, deploy dev environment"]
   DEV --> P["Production verification on dev"]
   P --> PG{"Strict checks and<br/>exact dev deployment proven?"}
   PG -->|No| FIX
@@ -237,7 +238,7 @@ flowchart TD
   G["All stage checks pass"] --> C{"Executable change<br/>on shipping ref?"}
   C -->|No| N["No deployment required"]
   C -->|Yes| E["Enter dev or prod environment"]
-  E --> A["Maintainer approves through configured environment rules"]
+  E --> A["Prod only: a maintainer approves the environment"]
   A --> B{"AWS bindings complete;<br/>no unsupported backend release?"}
   B -->|No| X["Fail; no promotion"]
   B -->|Yes| H["Verify artifact SHA256 and account/ref binding"]
@@ -253,7 +254,7 @@ flowchart TD
   I -->|Error| X
 ```
 
-This approval step exists only after the GitHub environment protections have been installed. A YAML environment name alone does not enforce review.
+The approval step applies to `prod` only. As installed (checked 2026-12-03): `prod` requires an approval from the team `club-res-website-maintainers`, admins cannot bypass it, and it deploys only from the `prod` branch; `dev` has its branch policy (`dev` only) and no required reviewer, so a dev deployment starts as soon as its checks pass. A YAML environment name alone does not enforce review.
 
 | Evidence | Contract |
 |---|---|
@@ -324,7 +325,7 @@ People are the remaining gap: anyone with administrator access to the account ca
 | CloudFront | HTTPS delivery for pages and `/api`, compression, HTTP/2 and HTTP/3, IPv6; prod only | [`cloudfront.tf`](../terraform/cloudfront.tf) |
 | CloudFront VPC origin | The API box has no public listener; only the CloudFront service security group can reach port 80 | [`cloudfront.tf`](../terraform/cloudfront.tf), [`network.tf`](../terraform/network.tf) |
 | Origin Access Control | CloudFront signs origin requests to S3 with SigV4 | [`cloudfront.tf`](../terraform/cloudfront.tf) |
-| WAF | Available through `enable_waf` (default on): AWS managed Common and Known Bad Inputs rule groups plus a per-IP rate rule, about $8 a month. **Prod is configured with `TF_ENABLE_WAF=false` to save that cost** (the prod distribution does not exist yet); the Yale login gate, the application's own limits, and CloudFront's built-in DDoS protection remain. Turn it on with the variable and a reviewed plan | [`cloudfront.tf`](../terraform/cloudfront.tf) |
+| WAF | Available through `enable_waf` (default on): AWS managed Common and Known Bad Inputs rule groups plus a per-IP rate rule, about $8 a month. **Prod is configured with `TF_ENABLE_WAF=false` to save that cost**; the Yale login gate, the application's own limits, and CloudFront's built-in DDoS protection remain. Turn it on with the variable and a reviewed plan | [`cloudfront.tf`](../terraform/cloudfront.tf) |
 | Response headers | Custom policy: HSTS, nosniff, frame deny, referrer policy, CSP | [`cloudfront.tf`](../terraform/cloudfront.tf) |
 | IAM OIDC provider | Short-lived AWS sessions, exact repository/environment trust; created once per account by `scripts/bootstrap-account.sh` | [`github.tf`](../terraform/github.tf) |
 | Permissions boundary | Every role is capped to its own environment; the other environment's resources and state are denied by name and `Site` tag | [`github.tf`](../terraform/github.tf) |
@@ -607,7 +608,7 @@ Every job has a bounded timeout. Documentation changes skip costly lanes. CloudF
 14. Activate billing tags and confirm budget email delivery.
 15. Integrate the real frontend through `feature/<user>`; complete the dev and prod deployment drills.
 
-Steps 3–7 were done on 2026-10-02: branches from `main` @ `bbd7385`, default branch `prod`, four repository rulesets, six environments with branch policies, team reviewers. Steps 8–9 need a write-role contributor to test. Steps 10–11 are done: on 2026-10-05 the account `073813807852` was bootstrapped in `us-east-2` (state bucket, OIDC provider, CloudTrail trail, GuardDuty detector). Step 12 (initial Terraform provisioning): **dev is applied** (2026-10-07, first Dev deploy verified healthy on 2026-10-07), and office hours were enabled on dev on 2026-10-08 UTC. **Prod is partly applied**: 78 of 84 planned resources exist (network, box, volumes, KMS, buckets, roles, ECR, secret, CloudFront VPC origin) and the box is stopped. The CloudFront distribution create was refused by AWS (`AccessDenied: Your account must be verified before you can add new CloudFront resources`), so the distribution, the deploy and Terraform role policies, the documents bucket CORS, the site bucket policy, and the SSM config parameter are not created. A new reviewed plan is needed after AWS verifies the account; the spent plan cannot be re-applied. The same verification gate currently blocks Bedrock. Steps 13–15 are not done for prod.
+Steps 3–7 were done on 2026-10-02: branches from `main` @ `bbd7385`, default branch `prod`, four repository rulesets, six environments with branch policies, team reviewers. Steps 8–9 need a write-role contributor to test. Steps 10–11 are done: on 2026-10-05 the account `073813807852` was bootstrapped in `us-east-2` (state bucket, OIDC provider, CloudTrail trail, GuardDuty detector). Step 12 (initial Terraform provisioning): **dev is applied** (2026-10-07, first Dev deploy verified healthy on 2026-10-07), and office hours were enabled on dev on 2026-10-08 UTC; dev has since moved to running only during releases (section 5). **Prod is applied and live.** Its first apply stopped at 78 of 84 planned resources: AWS refused the CloudFront distribution (`AccessDenied: Your account must be verified before you can add new CloudFront resources`), which also held back the deploy and Terraform role policies, the documents bucket CORS, the site bucket policy, and the SSM config parameter. The distribution now exists: the `prod` environment's `CLOUDFRONT_DISTRIBUTION_ID`, `SITE_BUCKET`, and `SITE_URL` were set on 2026-11-06 (step 13), and the first production release, `v0.1.0`, deployed that day. Every prod deploy since has pushed the image, restarted the box through SSM, published to the site bucket, invalidated the distribution, and matched the live index through CloudFront, which proves the distribution, the deploy role policy, and the site bucket policy. The date of the apply that created them is not recorded here, and the Terraform role policy, the documents bucket CORS, and the SSM config parameter have not been re-checked against AWS for this note. Step 14 (billing tags and budget email) has not been re-verified. Step 15: the real application is integrated and ships through both environments on every release; the backup restore drill ran on prod on 2026-11-09 (table below). Bedrock access has its own history in the feature table below.
 
 ### Environment bindings
 

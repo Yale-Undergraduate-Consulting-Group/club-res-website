@@ -1,0 +1,466 @@
+/* Data visualization: the chart studio (components/charts). Loaded last, so it
+   builds on the shell and the kit. Every rule sits under .charts-app, because
+   the studio's short class names (.btn, .tab, .field) are its own and must not
+   meet another app's. Colours are the site's tokens, so it follows light and
+   dark; the chart itself keeps the house chart colours (lib/charts/tokens.ts). */
+
+/* A full-width tool, like the email editor. */
+.charts-page {
+  width: 100%;
+  max-width: min(100%, 1920px);
+  margin-inline: auto;
+}
+.charts-page > .app-page-header { margin-bottom: 1rem; }
+
+.charts-app {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  /* The viewport less the app bar, the page padding and the page header, so
+     the side panel and the stage scroll on their own. */
+  height: calc(100dvh - 14rem);
+  min-height: 34rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  font-variant-numeric: lining-nums;
+}
+.charts-app :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.charts-app button { cursor: pointer; }
+
+/* Toolbar */
+.charts-app .top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.75rem;
+  padding: 0.625rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+}
+.charts-app .tb { display: flex; flex: 1; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.25rem; }
+.charts-app .tbtn {
+  padding: 0.25rem 0;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  background: none;
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.charts-app .tbtn:hover { border-bottom-color: var(--ink); }
+.charts-app .tbtn:disabled { color: var(--border-control); border-bottom-color: transparent; cursor: default; }
+.charts-app .tbtn.solid {
+  margin-left: auto;
+  padding: 0.5rem 1.25rem;
+  border: 1px solid var(--selected);
+  background: var(--selected);
+  color: var(--on-selected);
+}
+.charts-app .tbtn.solid:hover { opacity: 0.9; }
+.charts-app .sep { width: 1px; height: 1.25rem; background: var(--border); }
+
+/* Side panel and its tabs */
+.charts-app .main { display: grid; grid-template-columns: minmax(19rem, 23rem) 1fr; min-height: 0; }
+.charts-app .side { display: flex; flex-direction: column; min-width: 0; min-height: 0; border-right: 1px solid var(--border); }
+.charts-app .tabs { display: flex; gap: 1.5rem; padding: 0 1.25rem; border-bottom: 1px solid var(--border); }
+.charts-app .tab {
+  margin-bottom: -1px;
+  padding: 0.75rem 0 0.625rem;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--ink-muted);
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+.charts-app .tab:hover { color: var(--ink); }
+.charts-app .tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+.charts-app .pane { flex: 1; min-height: 0; overflow: auto; padding: 1.25rem; }
+.charts-app .sec {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--border);
+}
+.charts-app .sec:last-child { margin-bottom: 0; border-bottom: 0; }
+.charts-app .sec h2 { margin: 0; color: var(--heading); font-size: 1rem; font-weight: 700; line-height: 1.2; }
+.charts-app .hint { margin: 0; color: var(--ink-muted); font-size: 0.8125rem; line-height: 1.4; }
+
+/* Chart types and templates */
+.charts-app .types {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-top: 1px solid var(--border);
+  border-left: 1px solid var(--border);
+}
+.charts-app .type {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.375rem;
+  min-width: 0;
+  padding: 0.75rem 0.1875rem 0.625rem;
+  border: 0;
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink-muted);
+  font-size: 0.75rem;
+  line-height: 1.15;
+  text-align: center;
+}
+.charts-app .type svg { width: 2.375rem; height: 1.625rem; color: var(--ink); }
+.charts-app .type:hover { background: var(--info-soft); }
+.charts-app .type[aria-pressed="true"] { background: var(--selected); color: var(--on-selected); }
+.charts-app .type[aria-pressed="true"] svg { color: var(--on-selected); }
+.charts-app .tpls { display: flex; flex-direction: column; border-top: 1px solid var(--border); }
+.charts-app .tpl {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 0.625rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  background: none;
+  text-align: left;
+}
+.charts-app .tpl b { color: var(--ink); font-size: 0.875rem; font-weight: 700; }
+.charts-app .tpl span { color: var(--ink-muted); font-size: 0.8125rem; }
+.charts-app .tpl:hover b { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Buttons and the data table */
+.charts-app .dtools { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.charts-app .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.3125rem 0.75rem;
+  border: 1px solid var(--border-control);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.charts-app .btn:hover { border-color: var(--selected); background: var(--selected); color: var(--on-selected); }
+.charts-app .btn.primary { border-color: var(--selected); background: var(--selected); color: var(--on-selected); }
+.charts-app .btn.primary:hover { opacity: 0.9; }
+.charts-app .drop {
+  padding: 0.875rem;
+  border: 1px dashed var(--border-control);
+  color: var(--ink-muted);
+  font-size: 0.8125rem;
+  text-align: center;
+}
+.charts-app .drop.over { border-color: var(--selected); background: var(--info-soft); color: var(--ink); }
+.charts-app .gridwrap { max-height: 52vh; overflow: auto; border: 1px solid var(--border); }
+.charts-app .datagrid {
+  min-width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.charts-app .datagrid th,
+.charts-app .datagrid td {
+  padding: 0;
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+.charts-app .datagrid th { position: sticky; top: 0; z-index: 1; }
+.charts-app .datagrid thead th { background: var(--surface-subtle); }
+/* Spreadsheet cells, not form fields: they keep a table's row height, not the kit's control height. */
+.charts-app .datagrid input {
+  width: 6rem;
+  min-height: 0;
+  padding: 0.375rem 0.5rem;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--ink);
+  font-size: 0.8125rem;
+}
+.charts-app .datagrid td:nth-child(2) input,
+.charts-app .datagrid th:nth-child(2) input { width: 7.75rem; }
+.charts-app .datagrid input.num { text-align: right; }
+.charts-app .datagrid thead input { font-weight: 700; }
+.charts-app .datagrid input:focus { box-shadow: inset 0 0 0 2px var(--focus); }
+.charts-app .datagrid .rn { width: 1.75rem; text-align: center; }
+.charts-app .hcell { display: flex; align-items: center; }
+.charts-app .x {
+  padding: 0.25rem 0.375rem;
+  border: 0;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 1rem;
+  line-height: 1;
+}
+.charts-app .x:hover { color: var(--error); }
+
+/* Design controls */
+.charts-app .field { display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; }
+.charts-app .field label,
+.charts-app .lbl { color: var(--ink-muted); font-size: 0.8125rem; }
+.charts-app .inp,
+.charts-app .sel {
+  width: 100%;
+  min-width: 0;
+  padding: 0.375rem 0.5625rem;
+  border: 1px solid var(--border-control);
+  background-color: var(--surface);
+  color: var(--ink);
+  font-size: 0.875rem;
+}
+.charts-app .inp:focus,
+.charts-app .sel:focus { outline: none; border-color: var(--focus); box-shadow: 0 0 0 1px var(--focus); }
+.charts-app .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.625rem; }
+.charts-app .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.625rem; }
+.charts-app .tog { display: flex; align-items: center; gap: 0.625rem; font-size: 0.875rem; cursor: pointer; }
+.charts-app .tog input {
+  display: grid;
+  flex: none;
+  order: -1;
+  place-content: center;
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  border: 1px solid var(--border-control);
+  appearance: none;
+  background: var(--surface);
+  cursor: pointer;
+}
+.charts-app .tog input:checked { border-color: var(--selected); background: var(--selected); }
+.charts-app .tog input:checked::after {
+  content: "";
+  width: 9px;
+  height: 5px;
+  border-bottom: 2px solid var(--on-selected);
+  border-left: 2px solid var(--on-selected);
+  transform: translateY(-1px) rotate(-45deg);
+}
+.charts-app .rng { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0.125rem 0.75rem; }
+.charts-app .rng label { grid-column: 1 / -1; }
+.charts-app .rng output {
+  min-width: 3.5ch;
+  color: var(--ink-muted);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.charts-app input[type="range"] { width: 100%; height: 18px; margin: 0; appearance: none; background: transparent; }
+.charts-app input[type="range"]::-webkit-slider-runnable-track { height: 2px; background: var(--border-control); }
+.charts-app input[type="range"]::-moz-range-track { height: 2px; background: var(--border-control); }
+.charts-app input[type="range"]::-webkit-slider-thumb {
+  width: 10px;
+  height: 18px;
+  margin-top: -8px;
+  border: 0;
+  border-radius: 0;
+  appearance: none;
+  background: var(--selected);
+}
+.charts-app input[type="range"]::-moz-range-thumb { width: 10px; height: 18px; border: 0; border-radius: 0; background: var(--selected); }
+.charts-app .seg { display: flex; border: 1px solid var(--border-control); }
+.charts-app .seg button {
+  flex: 1;
+  padding: 0.3125rem 0.25rem;
+  border: 0;
+  border-right: 1px solid var(--border-control);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.8125rem;
+}
+.charts-app .seg button:last-child { border-right: 0; }
+.charts-app .seg button:hover { background: var(--info-soft); }
+.charts-app .seg button[aria-pressed="true"] { background: var(--selected); color: var(--on-selected); }
+.charts-app .bgs { display: flex; gap: 0.625rem; }
+.charts-app .bgsw {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3125rem;
+  padding: 0.375rem 0.25rem 0.3125rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink-muted);
+  font-size: 0.8125rem;
+}
+.charts-app .bgsw i { width: 100%; height: 1.25rem; border: 1px solid var(--border-control); }
+.charts-app .bgsw:hover { border-color: var(--border-control); }
+.charts-app .bgsw[aria-pressed="true"] { border-color: var(--selected); box-shadow: inset 0 0 0 1px var(--selected); color: var(--ink); }
+.charts-app .chips { display: flex; flex-direction: column; border-top: 1px solid var(--border); }
+.charts-app .chip {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.4375rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  background: none;
+  color: var(--ink);
+  font-size: 0.875rem;
+  text-align: left;
+}
+.charts-app .chip i { flex: none; width: 1.25rem; height: 1.25rem; box-shadow: inset 0 0 0 1px var(--border-control); }
+.charts-app .chip code {
+  margin-left: auto;
+  background: none;
+  color: var(--ink-muted);
+  font-family: inherit;
+  font-size: 0.8125rem;
+  letter-spacing: 0.02em;
+}
+.charts-app .chip span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.charts-app .chip:hover span { text-decoration: underline; text-underline-offset: 3px; }
+.charts-app .pop {
+  position: fixed;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  width: 15rem;
+  padding: 0.875rem;
+  border: 1px solid var(--border-control);
+  background: var(--surface-raised);
+}
+.charts-app .pop .lbl { color: var(--ink); font-size: 0.8125rem; font-weight: 700; }
+.charts-app .sw { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.375rem; }
+.charts-app .sw button { max-width: 100%; aspect-ratio: 1; border: 1px solid var(--border-control); }
+.charts-app .sw button[aria-pressed="true"] { outline: 2px solid var(--focus); outline-offset: 2px; }
+.charts-app .sqcolor { width: 100%; height: 2rem; padding: 2px; border: 1px solid var(--border-control); appearance: none; background: transparent; cursor: pointer; }
+.charts-app .sqcolor::-webkit-color-swatch-wrapper { padding: 0; }
+.charts-app .sqcolor::-webkit-color-swatch { border: 0; border-radius: 0; }
+.charts-app .sqcolor::-moz-color-swatch { border: 0; border-radius: 0; }
+
+/* Stage: the chart at its true size, scaled to fit, on a quiet ground. */
+.charts-app .stagecol { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.charts-app .sbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+  padding: 0.625rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+}
+.charts-app .sbar .sel { width: auto; }
+.charts-app .sbar .inp { width: 5rem; font-variant-numeric: tabular-nums; }
+.charts-app .sbar .dim { margin-left: auto; color: var(--ink-muted); font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+.charts-app .stage {
+  display: flex;
+  flex: 1;
+  align-items: flex-start;
+  justify-content: center;
+  min-height: 0;
+  overflow: auto;
+  padding: 2rem;
+  background: var(--surface-subtle);
+}
+.charts-app .fwrap { position: relative; flex: none; }
+/* The chart's own ground is drawn by the chart; white here is the paper under a transparent export. */
+.charts-app .frame { position: absolute; top: 0; left: 0; outline: 1px solid var(--border-control); background-color: #fff; transform-origin: 0 0; }
+.charts-app .chart { width: 100%; height: 100%; }
+.charts-app .drag-img {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-drag: element;
+}
+.charts-app .drag-img:active { cursor: grabbing; }
+.charts-app .dragpill {
+  position: absolute;
+  top: calc(100% + 0.75rem);
+  left: 50%;
+  z-index: 3;
+  color: var(--ink-muted);
+  font-size: 0.8125rem;
+  font-style: italic;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateX(-50%);
+  transition: opacity 0.2s;
+}
+.charts-app .fwrap.dragging .dragpill { opacity: 0; }
+.charts-app .ghost { position: fixed; top: 0; left: -3000px; pointer-events: none; }
+.charts-app .ghost img { display: block; width: 260px; height: auto; outline: 1px solid var(--border-control); }
+.charts-app .handle {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  z-index: 3;
+  width: 10px;
+  height: 10px;
+  border: 1.5px solid var(--selected);
+  background: var(--surface);
+  cursor: nwse-resize;
+  touch-action: none;
+}
+.charts-app .handle.r { top: 50%; right: -5px; bottom: auto; margin-top: -5px; cursor: ew-resize; }
+.charts-app .handle.b { right: auto; bottom: -5px; left: 50%; margin-left: -5px; cursor: ns-resize; }
+.charts-app .sizetag { position: absolute; top: -1.5rem; right: 0; color: var(--ink-muted); font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+
+/* Dialog and notices */
+.charts-app .modal {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgb(5 36 87 / 0.45);
+}
+.charts-app .mbox {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  max-width: min(860px, 100%);
+  max-height: 100%;
+  overflow: auto;
+  padding: 1.5rem;
+  border-top: 4px solid var(--bar);
+  background: var(--surface-raised);
+}
+.charts-app .mbox h3 { margin: 0; color: var(--heading); font-size: 1.25rem; font-weight: 700; }
+.charts-app .mbox img { max-width: 100%; border: 1px solid var(--border); background: #fff; }
+.charts-app .mrow { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.625rem; }
+.charts-app .toast {
+  position: fixed;
+  bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  z-index: 70;
+  max-width: calc(100vw - 2rem);
+  padding: 0.5625rem 1.125rem;
+  background: var(--selected);
+  color: var(--on-selected);
+  font-size: 0.875rem;
+  transform: translateX(-50%);
+}
+
+/* Narrow screens: the chart first, the controls below it, the page scrolls. */
+@media (max-width: 860px) {
+  .charts-app { height: auto; min-height: 0; }
+  .charts-app .top { padding: 0.625rem 1rem; }
+  .charts-app .tbtn.solid { margin-left: 0; }
+  .charts-app .main { grid-template-columns: 1fr; }
+  .charts-app .stagecol { order: -1; }
+  .charts-app .stage { min-height: 300px; padding: 1.25rem 1rem; }
+  .charts-app .side { border-top: 1px solid var(--border); border-right: 0; }
+  .charts-app .pane { overflow: visible; padding: 1.125rem 1rem; }
+  .charts-app .tabs { padding: 0 1rem; }
+  /* Above the shell's bottom bar. */
+  .charts-app .toast { bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .charts-app .dragpill { transition: none; }
+}

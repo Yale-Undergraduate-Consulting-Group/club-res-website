@@ -16,6 +16,7 @@ describe('navigation', () => {
     ['/surveys', 'surveys'],
     ['/resources', 'resources'],
     ['/sentiment', 'sentiment'],
+    ['/charts', 'charts'],
   ])('%s belongs to %s', (pathname, app) => expect(appForPath(pathname).id).toBe(app));
 
   it('an app bar holds Home and only that app\'s pages', () => {
