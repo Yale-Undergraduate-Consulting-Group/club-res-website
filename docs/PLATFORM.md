@@ -113,6 +113,7 @@ member, club admin, alumnus and board member.
 | `surveys` | `/api/surveys` | Survey builder | — |
 | `sentiment` | `/api/sentiment` | Market sentiment (Interviews, Reddit, Google reviews) | stale-run reaper (fails runs left `running` by a restart) |
 | `resources` | `/api/resources` | Resources | — |
+| `charts` | — (runs in the browser) | Data visualization | — |
 
 `/api/health` belongs to the server itself.
 
@@ -174,6 +175,39 @@ once if already copied. A refresh replaces the library: surveys no longer
 visible to the client leave it. Dev runs without the client by decision
 (no client surveys copied into dev, no drafts created from dev); the page
 says Qualtrics is not configured. Conversations are not stored.
+
+### Data visualization (`charts`)
+
+From the chart studio in the `yucg_visuals` repository: a member enters or
+pastes data, picks a chart type and exports it in the house chart style
+(Lato, navy text, the deck's series colours) as PNG, SVG, PDF or a PowerPoint
+slide whose chart stays editable (Edit Data). It runs entirely in the browser.
+The server manifest has no routes, tables, jobs or settings: it only lists the
+app for members and lets an admin restrict it, and since there is no server
+data behind it, a restriction hides the tile and menu entry and nothing more.
+The working draft, the last tab and an uploaded map outline are kept in that
+browser's `localStorage`; a chart is kept or shared by saving it as a file
+(Save, Open). Client figures typed into a chart therefore never reach the
+server, and they do not follow a member to another device.
+
+The chart and export libraries (`echarts`, `pptxgenjs`, `jszip`, `jspdf`,
+`papaparse`) load when the page is opened, not with the rest of the site.
+`pptxgenjs` stays at 3.12.0: `lib/charts/pptx.ts` repairs the workbook that
+version embeds, and `pptx.test.ts` opens the result. It declares `image-size`
+but never loads it, so `package.json` overrides that package to a patched
+release. `echarts` stays at 5.6.0: version 6 measures width-limited text
+differently, which thins the category-axis labels, so moving to it means
+re-checking every chart type against pictures of the current output. The one
+open advisory on 5.6.0 (GHSA-fgmj-fm8m-jvvx, moderate) is in the tooltip of
+the `lines` series, which the studio does not use.
+
+Data comes in by typing, by pasting cells from Excel or Sheets, or from a
+`.csv` file of at most 5 MB read in the browser; `.xlsx` files are refused
+with that advice.
+
+Not ported yet: Convert a Chart Image (a model reads a picture of a chart),
+which needs image input in `llm.py` and its own design; opening `.xlsx`
+files; and the Mac helper that copied an editable chart to the clipboard.
 
 ## Steps
 

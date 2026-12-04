@@ -45,6 +45,18 @@ export function SentimentIcon() {
   );
 }
 
+/** Data visualization: three columns on a baseline. */
+export function ChartsIcon() {
+  return (
+    <Glyph>
+      <path d="M3.5 20.5h17" />
+      <rect x="5" y="12" width="3.5" height="8.5" />
+      <rect x="10.25" y="4.5" width="3.5" height="16" />
+      <rect x="15.5" y="8.5" width="3.5" height="12" />
+    </Glyph>
+  );
+}
+
 /** Resources: a shelf of two books and a leaning folder. */
 export function ResourcesIcon() {
   return (

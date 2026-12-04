@@ -20,4 +20,5 @@ export const Profile = page(() => import('../pages/Profile'));
 export const Surveys = page(() => import('../pages/Surveys'));
 export const Sentiment = page(() => import('../pages/Sentiment'));
 export const Resources = page(() => import('../pages/Resources'));
+export const Charts = page(() => import('../pages/Charts'));
 export const Hub = page(() => import('../pages/Hub'));
