@@ -138,6 +138,15 @@ def tests() -> None:
     assert admin.put("/api/admin/apps/outreach", json={"restricted": False, "member_ids": []}).status_code == 200
     assert ben.get("/api/contacts").status_code == 200
 
+    # An app with no server routes (Data visualization runs in the browser) is
+    # still listed for every member, and restricting it takes it off the list
+    # the Home hub is built from.
+    assert "charts" in ben.get("/api/auth/me").json()["user"]["apps"]
+    assert admin.put("/api/admin/apps/charts", json={"restricted": True, "member_ids": [ANA]}).status_code == 200
+    assert "charts" not in ben.get("/api/auth/me").json()["user"]["apps"]
+    assert "charts" in ana.get("/api/auth/me").json()["user"]["apps"]
+    assert "charts" in admin.get("/api/auth/me").json()["user"]["apps"]
+
 
 if __name__ == "__main__":
     tests()

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Navigate } from 'react-router-dom';
-import { OutreachIcon, ResourcesIcon, SentimentIcon, SurveyIcon } from '../components/AppIcons';
-import { Admin, Analytics, CampaignDetail, Dashboard, Directory, EmailStudio, Hub, Outreach, Profile, Resources, Scraper, Surveys, Sentiment, type Page } from './pages';
+import { ChartsIcon, OutreachIcon, ResourcesIcon, SentimentIcon, SurveyIcon } from '../components/AppIcons';
+import { Admin, Analytics, CampaignDetail, Charts, Dashboard, Directory, EmailStudio, Hub, Outreach, Profile, Resources, Scraper, Surveys, Sentiment, type Page } from './pages';
 
 /**
  * Apps on the platform, as the browser sees them: the pages each one serves
@@ -100,8 +100,16 @@ const resources: AppModule = {
   nav: [{ id: 'resources', to: '/resources', label: 'Resources', shortLabel: 'Resources' }],
 };
 
+const charts: AppModule = {
+  id: 'charts',
+  title: 'Data visualization',
+  icon: <ChartsIcon />,
+  routes: [pageRoute('charts', Charts)],
+  nav: [{ id: 'charts', to: '/charts', label: 'Data visualization', shortLabel: 'Charts' }],
+};
+
 /** Every app, core first. */
-export const MODULES: AppModule[] = [core, outreach, surveys, resources, sentiment];
+export const MODULES: AppModule[] = [core, outreach, surveys, resources, sentiment, charts];
 
 /**
  * The apps this member may use, as the server reported them on sign-in.
